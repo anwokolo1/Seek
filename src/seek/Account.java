@@ -1,4 +1,5 @@
 package seek;
+import java.util.Scanner;
 
 /*
 	Program: Account
@@ -8,5 +9,31 @@ package seek;
 */
 
 public class Account {
+	private String accountName;
+	private String password;
+	// private PathSetting pathSettings;
+	
+	
+	/* 
+		Make a standard constructor with the 'base user' information 
+		then put the 'createAccount' constructor in a method
+		Method will check for existing account data that matches
+		Account creation will happen if there is no such data
+	*/
+	
+	// Establish pathSettings once it's finished
+	public Account(String accountName, String password, Scanner input) {
+		createAccount(accountName, password);
+	}
+	
+	 // Establish pathSettings once it's finished
+	private void createAccount(String accountName, String password) {
+		this.accountName = accountName;
+		this.password = password;
+		
+	}
+	
+	
+	
 	
 }
