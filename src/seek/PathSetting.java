@@ -13,5 +13,22 @@
 package seek;
 
 public class PathSetting {
-
+	private String[] path_array;
+	private String file_path;
+	
+	public PathSetting() {
+}
+	public String[] getPath_array() {
+		return path_array;
+	}
+	public String getFile_path() {
+		return file_path;
+	}
+	
+	public void setPath_array(String[] path_array) {
+		this.path_array = path_array;
+	}
+	public void setFile_path(String file_path) {
+		this.file_path = file_path;
+	}
 }
