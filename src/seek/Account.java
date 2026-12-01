@@ -1,5 +1,8 @@
 package seek;
 import java.util.Scanner;
+import java.io.File;
+import java.io.PrintWriter;
+import java.io.IOException;
 
 /*
 	Program: Account
@@ -13,6 +16,11 @@ public class Account {
 	private String password;
 	// private PathSetting pathSettings;
 	
+	
+	public Account() {
+		this.accountName = "Admin";
+		this.password = "password123";
+	}
 	
 	/* 
 		Make a standard constructor with the 'base user' information 
@@ -32,6 +40,37 @@ public class Account {
 		this.password = password;
 		
 	}
+	
+	
+	public void accountLoginInfo(String accountName, String password, Scanner fileRead, Scanner input) {
+		try {
+			
+			File loginInfo = new File("accountLoginInfo");
+			
+			if (loginInfo.exists()) {
+				
+				PrintWriter loginInfoWriter = new PrintWriter(loginInfo);
+				
+				if (!fileRead.nextLine().equals(accountName + "," + password)) {
+					
+					System.out.println("We could not find your account information \nPress 1 to retry\nPress 2 to create account with the given login");
+					if(input.next().equals("1")) {
+						// Make this thing a Do While to fix the "Press 1 to retry" (that or suck it up and make this a method then use recursion)
+					}
+					loginInfoWriter.write(accountName + "," + password);
+				} 
+				
+			}	
+			
+		} catch(IOException E) {
+			
+		}
+	}
+	
+	
+	
+	
+	
 	
 	
 	
