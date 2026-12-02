@@ -15,12 +15,7 @@ Mrs. Keller is the best teacher :>!
 package seek;
 
 public class Seek {
-	public static void main(String[] args) {
-		System.out.println("Welcome to seek!");
-		
-		System.out.print("Type 1 to log in or type 2 to create an account: ");
-		// 
-		
-		//Account account = new Account(blah blah blah);
+	public static void main(String[] args) throws Exception {
+
 	}
 }

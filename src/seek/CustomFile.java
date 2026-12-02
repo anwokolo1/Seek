@@ -23,32 +23,43 @@ public abstract class CustomFile extends java.io.File {
 		super(file);
 	}
 	
-	/** */
+	/** 
+	 * returns the description of the current hint
+	*/
 	public String getDescription() {
 		return description;
 	};
 	
-	/** */
+	/**
+	 *  Takes n arguments of hints and adds them to a hints arraylist
+	*/
 	public void addHint(String... hint) {
 		for (String h : hint)
 			if (h.length() > 0) hints.add(h);
 	}
 	
-	/** */
+	/**
+	 * Removes a hint at a specific index
+	*/
 	public void removeHint(int idx) {
 		hints.remove(idx);
 	}
 	
-	/** */
+	/**
+	 * Removes a hint with a specific string
+	*/
 	public void removeHint(String hint) {
 		hints.remove(hint);
 	}	
 	
-	/** */
+	/**
+	 * 
+	 */
 	public void forwardIndex() {
 		if (++index >= hints.size()) index = 0;
 	}
 	
-	/** */
+	/**
+	*/
 	protected abstract void setDescription();
 }
