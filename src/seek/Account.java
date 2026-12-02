@@ -3,6 +3,7 @@ import java.util.Scanner;
 import java.io.File;
 import java.io.PrintWriter;
 import java.io.IOException;
+import java.io.FileWriter;
 
 /*
 	Program: Account
@@ -22,13 +23,13 @@ public class Account {
 		this.password = "password123";
 	}
 	
-	/* 
-		Make a standard constructor with the 'base user' information 
-		then put the 'createAccount' constructor in a method
-		Method will check for existing account data that matches
-		Account creation will happen if there is no such data
-	*/
+	public String getAccountName() {
+		return this.accountName;
+	}
 	
+	public String getPassword() {
+		return this.password;
+	}
 	// Establish pathSettings once it's finished
 	public Account(String accountName, String password, Scanner input) {
 		createAccount(accountName, password);
@@ -41,38 +42,59 @@ public class Account {
 		
 	}
 	
+	// Claude helped augment my code to this.
+	private void appendAccount(File file, String accountName, String password) {
+	    try (PrintWriter writer = new PrintWriter(new FileWriter(file, true))) {
+	        writer.println(accountName + "," + password);
+	    } catch (IOException ioE) {
+	        System.out.println(ioE.getMessage());
+	    }
+	}
 	
-	public void accountLoginInfo(String accountName, String password, Scanner fileRead, Scanner input) {
-		try {
-			
-			File loginInfo = new File("accountLoginInfo");
-			
-			if (loginInfo.exists()) {
-				
-				PrintWriter loginInfoWriter = new PrintWriter(loginInfo);
-				
-				if (!fileRead.nextLine().equals(accountName + "," + password)) {
-					
-					System.out.println("We could not find your account information \nPress 1 to retry\nPress 2 to create account with the given login");
-					if(input.next().equals("1")) {
-						// Make this thing a Do While to fix the "Press 1 to retry" (that or suck it up and make this a method then use recursion)
-					}
-					loginInfoWriter.write(accountName + "," + password);
-				} 
-				
-			}	
-			
-		} catch(IOException E) {
-			
-		}
+	// Claude helped augment my code to this.
+	// Have everything loop through and implement ALL data from the accountLoginInfo file, not just the first line.
+	private boolean credentialsExist(File file, String accountName, String password) {
+	    if (!file.exists()) {
+	        return false;
+	    }
+	    try (Scanner reader = new Scanner(file)) {
+	        while (reader.hasNextLine()) {
+	            if (reader.nextLine().equals(accountName + "," + password)) {
+	                return true;
+	            }
+	        }
+	    } catch (IOException ioE) {
+	        System.out.println(ioE.getMessage());
+	    }
+	    return false;
 	}
 	
 	
+	public void accountLoginInfo(String accountName, String password, Scanner input) {
+		try {
 	
-	
-	
-	
-	
-	
-	
+			File loginInfo = new File("accountLoginInfo.txt");
+				
+			if (!credentialsExist(loginInfo, accountName, password)) {
+					
+					do {
+						
+						System.out.println("Account information could not be found.");
+						System.out.println("Please input your account details: ");
+						
+						accountName = input.next();
+						password = input.next();
+						
+						System.out.println("We could not find your account information \nPress 1 to retry\nPress 2 to create account with the given login");
+						
+					} while (!input.nextLine().equals("2"));
+					
+			appendAccount(loginInfo, accountName, password);
+			
+			}
+			
+		} catch(Exception E) {
+			System.out.println(E.getMessage());
+		}
+	}
 }
