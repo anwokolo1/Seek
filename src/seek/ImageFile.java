@@ -8,7 +8,7 @@
 package seek;
 
 public class ImageFile extends CustomFile {
-	public ImageFile(String file) {
+	public ImageFile(String file) throws Exception {
 		super(file);
 	}
 	
