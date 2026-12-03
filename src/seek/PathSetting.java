@@ -16,18 +16,12 @@
  * git push -u origin path_setting
 */
 
-/*
- * for (String file : pathSet) {
- * 	System.out.println(file);
- * }
- */
 package seek;
 
 import java.util.Scanner;
 import java.util.HashSet;
 import java.util.ArrayList;
 import java.io.IOException;
-import java.io.File;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -101,7 +95,7 @@ public class PathSetting {
 					if (Files.exists(path) && Files.isWritable(path)) {
 						pathSet.add(newPath);
 						System.out.println("Successfuly added path");
-						saveSetting(path, newPath);
+						saveSetting(Path.of("pathSetting.txt").toAbsolutePath(), newPath);
 					} else {
 						System.out.println("Path does not exist, or is not writeable");
 					}
@@ -133,9 +127,8 @@ public class PathSetting {
 				break;
 			} else {
 				try {
-					Path path = Paths.get(pathList.get(pathDel));
 					pathList.remove(pathDel);
-					saveSetting(path, pathList.get(pathDel));
+					saveSetting(Path.of("pathSetting.txt").toAbsolutePath(), pathList.get(pathDel));
 				} catch (InvalidPathException ex) {
 					System.out.println("Path is not valid " + ex.getMessage());
 				}
@@ -147,12 +140,11 @@ public class PathSetting {
 	
 	//Creates pathSetting file
 	public void createSetting() {
-		try {
-			File pathFile = new File("pathSetting.txt");
-			if (pathFile.exists()) {
-				PrintWriter writer = new PrintWriter("pathSetting.txt");
+		//Asked senior Claude for alllat
+		try (PrintWriter writer = new PrintWriter("pathSetting.txt")) {
 				writer.println(pathSet);
-			}
+				System.out.println("Sir, it's been dealt with");
+				System.out.println(Path.of("pathSetting.txt").toAbsolutePath());
 		} catch (IOException ex) {
 			System.out.println("Cannot create file " + ex.getMessage());
 		}
