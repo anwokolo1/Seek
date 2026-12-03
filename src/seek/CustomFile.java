@@ -15,19 +15,22 @@ public abstract class CustomFile extends java.io.File {
 	 * variable a part of File class
 	 */
 	private static final long serialVersionUID = 1L;
-	protected String description;
+	protected String currentHint;
 	private ArrayList<String> hints = new ArrayList<>();
 	private int index;
 	
-	protected CustomFile(String file) {
+	
+	protected CustomFile(String file) throws Exception {
 		super(file);
+		setHintDescriptions();
+		if (hints.size() < 6) throw new Exception("You need to create at least 6 hints");
 	}
 	
 	/** 
 	 * returns the description of the current hint
 	*/
-	public String getDescription() {
-		return description;
+	public String getCurrentHintDescription() {
+		return currentHint;
 	};
 	
 	/**
@@ -53,13 +56,15 @@ public abstract class CustomFile extends java.io.File {
 	}	
 	
 	/**
-	 * 
+	 * forwards the index of the hints
 	 */
 	public void forwardIndex() {
 		if (++index >= hints.size()) index = 0;
 	}
 	
 	/**
+	 * set all hint descriptions related to the file here
+	 * using the addHint method
 	*/
-	protected abstract void setDescription();
+	protected abstract void setHintDescriptions();
 }
