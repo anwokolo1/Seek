@@ -12,7 +12,7 @@ public class ImageFile extends CustomFile {
 		super(file);
 	}
 	
-	public void setDescription() {
+	protected void setHintDescription() {
 		if (isDirectory()) {
 			addHint("Oooo... you really don't wanna lose this one (꒪ȏ꒪;)",
 					list().length + "Yikes");

@@ -28,6 +28,7 @@ public abstract class CustomFile extends java.io.File {
 	
 	/** 
 	 * returns the description of the current hint
+	 * @return hint description
 	*/
 	public String getCurrentHintDescription() {
 		return currentHint;
