@@ -34,12 +34,14 @@ import java.io.FileWriter;
 public class Account {
 	private String accountName;
 	private String password;
+	private static int id;
 	// private PathSetting pathSettings;
 	
 	
 	public Account() {
 		this.accountName = "Admin";
 		this.password = "password123";
+		id++;
 	}
 	
 	/**
@@ -58,6 +60,13 @@ public class Account {
 		return this.password;
 	}
 	
+	/**
+	 * returns the id
+	 * @return id (dynamically changes for each Account creation)
+	 */
+	public int getId() {
+		return id;
+	}
 	// Establish pathSettings once it's finished
 	public Account(String accountName, String password, Scanner input) {
 		createAccount(accountName, password);
@@ -73,7 +82,7 @@ public class Account {
 	private void createAccount(String accountName, String password) {
 		this.accountName = accountName;
 		this.password = password;
-		
+		id++;
 	}
 	
 	// Claude helped augment my code to this when bug-fixing.
@@ -86,7 +95,7 @@ public class Account {
 	 */
 	private void appendAccount(File file, String accountName, String password) {
 	    try (PrintWriter writer = new PrintWriter(new FileWriter(file, true))) {
-	        writer.println(accountName + "," + password);
+	        writer.println(accountName + "," + password + "," + getId());
 	    } catch (IOException ioE) {
 	        System.out.println(ioE.getMessage());
 	    }
@@ -115,6 +124,24 @@ public class Account {
 	        System.out.println(ioE.getMessage());
 	    }
 	    return false;
+	}
+	
+	private void lastId(File file) {
+		
+		try (Scanner reader = new Scanner(file)) {
+			String lastLine = "0";
+	        while (reader.hasNextLine()) {
+	            
+	            lastLine = reader.nextLine();
+	                
+	            }
+	        
+	        id = Integer.parseInt(lastLine.substring(lastLine.length() - 2));
+	        
+		}
+	     catch (IOException ioE) {
+	        System.out.println(ioE.getMessage());
+	    }
 	}
 	
 	/**
