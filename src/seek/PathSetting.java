@@ -86,7 +86,7 @@ public class PathSetting {
 		do {
 			newPath = input.next();
 			
-			if (newPath == "0") {
+			if (newPath.equals("0")) {
 				break;
 			} else {
 				try {	//Asked Claude how to check if a file path inputed exists
@@ -94,6 +94,7 @@ public class PathSetting {
 					
 					if (Files.exists(path) && Files.isWritable(path)) {
 						pathSet.add(newPath);
+						pathList.add(newPath);
 						System.out.println("Successfuly added path");
 						saveSetting(Path.of("pathSetting.txt").toAbsolutePath(), newPath);
 					} else {
@@ -113,7 +114,7 @@ public class PathSetting {
 		System.out.println("Your root path is: " + pathList.get(0));
 		System.out.println("These are your current file paths:");
 		
-		for (int i = 1; i < pathSet.size(); i++) {
+		for (int i = 1; i < pathList.size(); i++) {
 			System.out.println(i + ": " + pathList.get(i));
 		}
 		
