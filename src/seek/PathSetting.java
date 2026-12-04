@@ -107,35 +107,51 @@ public class PathSetting {
 		} while (newPath != "0");
 	}
 	
-	//Allows user to remove a path
-	public void removePath() {
-		Scanner input = new Scanner(System.in);
-		
-		System.out.println("Your root path is: " + pathList.get(0));
-		System.out.println("These are your current file paths:");
-		
-		for (int i = 1; i < pathList.size(); i++) {
-			System.out.println(i + ": " + pathList.get(i));
+	//Allows user to remove a path. Senior Claude rearranged it so that it works
+		public void removePath() {
+		    Scanner input = new Scanner(System.in);
+
+		    while (true) {
+		        if (pathList.size() <= 1) {
+		            System.out.println("There are no paths to remove.");
+		            return;
+		        }
+
+		        System.out.println("Your root path is: " + pathList.get(0));
+		        System.out.println("These are your current file paths:");
+		        for (int i = 1; i < pathList.size(); i++) {
+		            System.out.println(i + ": " + pathList.get(i));
+		        }
+
+		        System.out.print("Type the index of the path to delete, or 0 to quit: ");
+		        int pathDel;
+		        
+		        try {
+		            pathDel = Integer.parseInt(input.next());
+		        } catch (NumberFormatException ex) {
+		            System.out.println("Please enter a number.");
+		            continue;
+		        }
+
+		        if (pathDel == 0) {
+		            return;
+		        }
+
+		        if (pathDel < 1 || pathDel >= pathList.size()) {
+		            System.out.println("Index must be between 1 and " + (pathList.size() - 1) + ".");
+		            continue;
+		        }
+
+		        String removed = pathList.remove(pathDel);
+		        System.out.println("Removed: " + removed);
+
+		        try {
+		            Files.write(Path.of("pathSetting.txt"), pathList);
+		        } catch (IOException ex) {
+		            System.out.println("Could not save settings: " + ex.getMessage());
+		        }
+		    }
 		}
-		
-		System.out.print("Type the index of the file paths you want to delete, excluding the root path. Or type 0 to quit: ");
-		int pathDel;
-		
-		do {
-			pathDel = Integer.parseInt(input.next());
-			
-			if (pathDel == 0) {
-				break;
-			} else {
-				try {
-					pathList.remove(pathDel);
-					saveSetting(Path.of("pathSetting.txt").toAbsolutePath(), pathList.get(pathDel));
-				} catch (InvalidPathException ex) {
-					System.out.println("Path is not valid " + ex.getMessage());
-				}
-			}
-		} while (pathDel != 0);
-	}
 	//public void getUserSetting() {}
 	//public void getCurrentSetting(Account account) {}
 	
