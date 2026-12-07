@@ -13,6 +13,9 @@ public class Shortcut extends CustomFile{
 		super(file);
 	}
 	
+	/**
+	 * Adds specific hints based on Shortcut (.ink) files.
+	 */
 	public void setHintDescriptions() {
 		if(isDirectory()) {
 			addHint(". ݁₊ ⊹ . ݁˖ . ݁. ݁₊ ⊹ . ݁˖ . ݁ Your warp gate is under attack . ݁₊ ⊹ . ݁˖ . ݁. ݁₊ ⊹ . ݁˖ . ݁",
