@@ -1,5 +1,6 @@
 package seek;
 import java.util.Scanner;
+import java.nio.file.Path;
 import java.io.File;
 import java.io.PrintWriter;
 import java.io.IOException;
@@ -35,13 +36,13 @@ public class Account {
 	private String accountName;
 	private String password;
 	private static int id;
-	// private PathSetting pathSettings;
+	private PathSetting pathSettings = new PathSetting();
 	
 	
 	public Account() {
 		this.accountName = "Admin";
 		this.password = "password123";
-		id++;
+		id = -1;
 	}
 	
 	/**
@@ -70,9 +71,33 @@ public class Account {
 	// Establish pathSettings once it's finished
 	public Account(String accountName, String password, Scanner input) {
 		createAccount(accountName, password);
+		setPathSettings();
 	}
 	
 	 // Establish pathSettings once it's finished
+	private void setPathSettings() {
+		File file = new File("pathSettings.txt");
+		//if the file doesn't exist
+		if (!file.exists()) {
+			pathSettings.createSetting("pathSettings.txt");
+			//handle input here such as if 1, 2, or 3 call certain pathSetting method
+			
+		}
+		//create else if for if the file exists but user path setting does not.
+		//same here. would have to handle input if 1, 2, or 3 call certain pathSetting method
+		else {
+			// make it so the user path settings is taken appropriately
+			//if a file does exist and this user's path setting's also exists
+		}
+		
+	}
+	
+	private void handlePathSettingInput() {
+		
+	}
+	
+	public ArrayList<String> getAccountFilePaths() {
+	}
 	
 	/**
 	 * creates the users account based on given params
@@ -82,7 +107,6 @@ public class Account {
 	private void createAccount(String accountName, String password) {
 		this.accountName = accountName;
 		this.password = password;
-		id++;
 	}
 	
 	// Claude helped augment my code to this when bug-fixing.
@@ -93,9 +117,23 @@ public class Account {
 	 * @param accountName Users account name
 	 * @param password Users password
 	 */
-	private void appendAccount(File file, String accountName, String password) {
-	    try (PrintWriter writer = new PrintWriter(new FileWriter(file, true))) {
-	        writer.println(accountName + "," + password + "," + getId());
+	private void appendAccount(File file, String accountName, String password) throws Exception {
+	    try (
+			Scanner feed = new Scanner(file);
+			PrintWriter writer = new PrintWriter(new FileWriter(file, true));
+		) {
+			while (feed.hasNextLine()) {
+				String currentLine = feed.nextLine();
+				int idx = currentLine.indexOf(',');
+				String user = currentLine.substring(0, idx);
+				String pass = currentLine.substring(idx + 1, currentLine.lastIndexOf(','));
+				if (
+					accountName.equals(user) &&
+					password.equals(pass))
+					throw new Exception("Account credentials already exist.");
+			}
+			id++;
+			writer.println(accountName + "," + password + "," + getId());
 	    } catch (IOException ioE) {
 	        System.out.println(ioE.getMessage());
 	    }
@@ -116,7 +154,9 @@ public class Account {
 	    }
 	    try (Scanner reader = new Scanner(file)) {
 	        while (reader.hasNextLine()) {
-	            if (reader.nextLine().equals(accountName + "," + password)) {
+			String currentLine = reader.nextLine();
+	            if (currentLine.equals(accountName + "," + password)) {
+			setId(currentLine);
 	                return true;
 	            }
 	        }
@@ -129,27 +169,31 @@ public class Account {
 	private void lastId(File file) {
 		
 		try (Scanner reader = new Scanner(file)) {
-			String lastLine = "0";
+			String lastLine = "0"; //if no previous lines, this one is first account added.
 	        while (reader.hasNextLine()) {
 	            
 	            lastLine = reader.nextLine();
 	                
 	            }
 	        
-	        id = Integer.parseInt(lastLine.substring(lastLine.length() - 2));
+	        setId(lastLine);
 	        
 		}
 	     catch (IOException ioE) {
 	        System.out.println(ioE.getMessage());
 	    }
 	}
+
+	private void setId(String input) {
+		id = Integer.parseInt(input.substring(input.lastIndexOf(',') + 1));
+	}
 	
 	/**
 	 * Creates the accountLoginInfo file if it doesn't exist.
 	 * If the login info is not found in the accountLoginInfo file then it asks you to either retry inputing it or create a new account using the unknown info.
-	 * @param accountName The users inputed account name
-	 * @param password The users inputed password
-	 * @param input A scanner built in main, transfered over to avoid I/O errors
+	 * @param accountName The users inputted account name
+	 * @param password The users inputted password
+	 * @param input A scanner built in main, transferred over to avoid I/O errors
 	 */
 	public void accountLoginInfo(String accountName, String password, Scanner input) {
 		try {

@@ -18,18 +18,18 @@ import java.util.Scanner;
 
 public class Seek {
 	public static void main(String[] args) {
-		Scanner input = new Scanner(System.in);
 		
-		System.out.println("Please enter your account name: ");
-		String accountName = input.nextLine().trim();
+		Scanner input = new Scanner(System.in);
+		System.out.println("Let's play a game of hide and seek!");
+		System.out.print("Please enter your account name: ");
+		String accountName = input.next().trim();
+		System.out.println();
 		
 		System.out.println("Please enter your password: ");
 		String password = input.nextLine().trim();
+		System.out.println();
 		
 		Account user = new Account(accountName, password, input);
-		
-		
-		user.accountLoginInfo(user.getAccountName(), user.getPassword(), input);
 	}
 }
 

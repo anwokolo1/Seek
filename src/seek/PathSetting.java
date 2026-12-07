@@ -7,7 +7,7 @@
  * addPath method: adds a path to the array and checks if it is valid. If not, it throws an exception.
  * removePath method: removes a path from the array and throws an exception if it does not exist or cannot be removed. Account for all possible exceptions that can be handled through testing.
  * getUserSetting method: Create the asking loop in the flowchart using Scanner to get inputs.
- * getCurrentSetting(Account account) method: if the account pathSetting has a path in the file system, make that the filePath for
+ * getCurrentSetting(Account account) method: if the account pathSetting has a path in the file system, del
  * createSetting() method: create text file with the settings. Figure out how to organize it. ASk GPT if you need help.
  * 
  *HOW TO COMMIT
@@ -31,23 +31,21 @@ import java.nio.file.StandardOpenOption;
 
 
 public class PathSetting {
-	private HashSet<String> pathSet = new HashSet<String>();
 	private String filePath;
 	private ArrayList<String> pathList = new ArrayList<String>();
+	private Account account;
+	private String accountPathSettingPath;
 	
 	//Constructorer
-	public PathSetting() {
+	public PathSetting(Account account) {
 		//Path to the user
+		this.account = account;
+		accountPathSettingPath = "path_setting" + account.getId() + ".txt";
 		String userHome = System.getProperty("user.home"); //Asked Claude for how to dynamically determine the user's file path, just this line
 		setFilePath(userHome);
-		pathSet.add(filePath);	//Just refrence of the root file. All paths are absolute.
-		pathList.addAll(pathSet);
 	}
 	
 	//Getterers
-	public HashSet<String> getpathSet() {
-		return pathSet;
-	}
 	public String getFilePath() {
 		return filePath;
 	}
@@ -56,9 +54,6 @@ public class PathSetting {
 	}
 	
 	//Setterers
-	public void setpathSet(HashSet<String> pathSet) {
-		this.pathSet = pathSet;
-	}
 	public void setFilePath(String filePath) {
 		this.filePath = filePath;
 	}
@@ -66,17 +61,21 @@ public class PathSetting {
 		this.pathList = pathList;
 	}
 	
+	private void removeDuplicates() {
+		pathList = new ArrayList<String>(new HashSet<String>(pathList));
+	}
+	
 	//Allows user to add a new path
 	public void addPath() {
 		Scanner input = new Scanner(System.in);
 		
-		System.out.println("Your root path is: " + pathList.get(0));
+		System.out.println("Your root path is: " + filePath);
 		System.out.println("These are your current file paths:");
 		
 		/*for (String file : pathSet) {
 			System.out.println(file);
 		}*/
-		for (int i = 1; i < pathSet.size(); i++) {
+		for (int i = 1; i < pathList.size(); i++) {
 			System.out.println(i + ": " + pathList.get(i));
 		}
 		
@@ -93,10 +92,14 @@ public class PathSetting {
 					Path path = Paths.get(newPath);
 					
 					if (Files.exists(path) && Files.isWritable(path)) {
-						pathSet.add(newPath);
-						pathList.add(newPath);
-						System.out.println("Successfuly added path");
-						saveSetting(Path.of("pathSetting.txt").toAbsolutePath(), newPath);
+						if (pathList.contains(newPath)) {
+							System.out.println("File path already exists. Please try again.");
+						}
+						else {
+							pathList.add(newPath);
+							System.out.println("Successfuly added path");
+							saveSetting(Path.of(accountPathSettingPath).toAbsolutePath(), newPath);
+						}
 					} else {
 						System.out.println("Path does not exist, or is not writeable");
 					}
@@ -119,7 +122,7 @@ public class PathSetting {
 
 		        System.out.println("Your root path is: " + pathList.get(0));
 		        System.out.println("These are your current file paths:");
-		        for (int i = 1; i < pathList.size(); i++) {
+		        for (int i = 0; i < pathList.size(); i++) {
 		            System.out.println(i + ": " + pathList.get(i));
 		        }
 
@@ -127,7 +130,7 @@ public class PathSetting {
 		        int pathDel;
 		        
 		        try {
-		            pathDel = Integer.parseInt(input.nextLine().trim());
+		            pathDel = Integer.parseInt(input.next());
 		        } catch (NumberFormatException ex) {
 		            System.out.println("Please enter a number.");
 		            continue;
@@ -137,8 +140,8 @@ public class PathSetting {
 		            return;
 		        }
 
-		        if (pathDel < 1 || pathDel >= pathList.size()) {
-		            System.out.println("Index must be between 1 and " + (pathList.size() - 1) + ".");
+		        if (pathDel >= pathList.size()) {
+		            System.out.println("Index must be between 0 and " + (pathList.size() - 1) + ".");
 		            continue;
 		        }
 
@@ -146,7 +149,7 @@ public class PathSetting {
 		        System.out.println("Removed: " + removed);
 
 		        try {
-		            Files.write(Path.of("pathSetting.txt"), pathList);
+		            Files.write(Path.of(accountPathSettingPath), pathList);
 		        } catch (IOException ex) {
 		            System.out.println("Could not save settings: " + ex.getMessage());
 		        }
@@ -156,12 +159,14 @@ public class PathSetting {
 	//public void getCurrentSetting(Account account) {}
 	
 	//Creates pathSetting file
-	public void createSetting() {
+	public void createSetting(String path) {
 		//Asked senior Claude for alllat
-		try (PrintWriter writer = new PrintWriter("pathSetting.txt")) {
-				writer.println(pathSet);
+		try (PrintWriter writer = new PrintWriter(path)) {
+				for (String f : pathList) {
+					writer.println(f);
+				}
 				System.out.println("Sir, it's been dealt with");
-				System.out.println(Path.of("pathSetting.txt").toAbsolutePath());
+				System.out.println(Path.of(path).toAbsolutePath());
 		} catch (IOException ex) {
 			System.out.println("Cannot create file " + ex.getMessage());
 		}
