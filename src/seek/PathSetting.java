@@ -1,4 +1,10 @@
 /*
+ * Daniel Smith
+ * 11/30/26
+ * Path Setting
+ * Gets and save sthe users settings on which files they allow to be messed with
+ */
+/*
  *ATTRIBUTE
  * pathSet: an array of all the paths that the program is allowed to go through
  * filePath: the path of the text_file containing the file settings
