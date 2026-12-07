@@ -15,7 +15,9 @@ public class Music extends CustomFile{
 			
 	}
 	
-
+	/**
+	 * Adds specific hints based on various Music files.
+	 */
 	public void setHintDescriptions() {
 		if(isDirectory()) {
 			addHint("Don't~ stop believing~ O_o",
