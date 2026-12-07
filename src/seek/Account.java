@@ -92,8 +92,13 @@ public class Account {
 		
 	}
 	
-	private void handlePathSettingInput() {
-		
+	private void handlePathSettingInput(Scanner input) {
+		pathSettings.display();
+		System.out.print("Type 1 to modify the current path settings and type 2 to quit: ");
+		int userInput = input.nextInt();
+		if (userInput == 1) {
+			
+		}
 	}
 	
 	public ArrayList<String> getAccountFilePaths() {

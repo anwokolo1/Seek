@@ -1,4 +1,11 @@
 /*
+ * Author: Daniel Smith
+ * Date: 11/30/2026
+ * Program: PathSetting
+ * Purpose: a place for the user to set path settings for the game.
+ */
+
+/*
  *ATTRIBUTE
  * pathSet: an array of all the paths that the program is allowed to go through
  * filePath: the path of the text_file containing the file settings
@@ -63,6 +70,13 @@ public class PathSetting {
 	
 	private void removeDuplicates() {
 		pathList = new ArrayList<String>(new HashSet<String>(pathList));
+	}
+	
+	public void display() {
+		System.out.println("Here are your current path settings: ");
+		for (String p : pathList)
+			System.out.println(p);
+		System.out.println();
 	}
 	
 	//Allows user to add a new path
