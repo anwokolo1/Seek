@@ -16,58 +16,68 @@
  * git push -u origin path_setting
 */
 
-/*
- * for (String file : pathSet) {
- * 	System.out.println(file);
- * }
- */
 package seek;
 
 import java.util.Scanner;
 import java.util.HashSet;
 import java.util.ArrayList;
 import java.io.IOException;
-import java.io.File;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 
-//THE PATH ARRAY IS NOW A HASH SET. PUT THE HASH SET IN AN ARRAYLIST
 
 public class PathSetting {
-	private HashSet<String> pathSet;
+	private HashSet<String> pathSet = new HashSet<String>();
 	private String filePath;
+	private ArrayList<String> pathList = new ArrayList<String>();
 	
+	//Constructorer
 	public PathSetting() {
 		//Path to the user
 		String userHome = System.getProperty("user.home"); //Asked Claude for how to dynamically determine the user's file path, just this line
 		setFilePath(userHome);
 		pathSet.add(filePath);	//Should be concatenated with the other array elements for a full file path
+		pathList.addAll(pathSet);
 	}
+	
+	//Getterers
 	public HashSet<String> getpathSet() {
 		return pathSet;
 	}
 	public String getFilePath() {
 		return filePath;
 	}
+	public ArrayList<String> getPathList() {
+		return pathList;
+	}
 	
+	//Setterers
 	public void setpathSet(HashSet<String> pathSet) {
 		this.pathSet = pathSet;
 	}
 	public void setFilePath(String filePath) {
 		this.filePath = filePath;
 	}
+	public void setPathList(ArrayList<String> pathList) {
+		this.pathList = pathList;
+	}
 	
-	public void addPath(HashSet<String> pathSet) {
+	//Allows user to add a new path
+	public void addPath() {
 		Scanner input = new Scanner(System.in);
 		
-		System.out.println("Your root path is: " + pathSet);
+		System.out.println("Your root path is: " + pathList.get(0));
 		System.out.println("These are your current file paths:");
 		
-		for (String file : pathSet) {
+		/*for (String file : pathSet) {
 			System.out.println(file);
+		}*/
+		for (int i = 1; i < pathSet.size(); i++) {
+			System.out.println(i + ": " + pathList.get(i));
 		}
 		
 		System.out.print("Type the file paths you want to add, excluding the root path. Or type 0 to quit: ");
@@ -76,16 +86,17 @@ public class PathSetting {
 		do {
 			newPath = input.next();
 			
-			if (newPath == "0") {
+			if (newPath.equals("0")) {
 				break;
 			} else {
-				int len = pathSet.size();
 				try {	//Asked Claude how to check if a file path inputed exists
 					Path path = Paths.get(newPath);
 					
 					if (Files.exists(path) && Files.isWritable(path)) {
 						pathSet.add(newPath);
+						pathList.add(newPath);
 						System.out.println("Successfuly added path");
+						saveSetting(Path.of("pathSetting.txt").toAbsolutePath(), newPath);
 					} else {
 						System.out.println("Path does not exist, or is not writeable");
 					}
@@ -95,47 +106,72 @@ public class PathSetting {
 			}
 		} while (newPath != "0");
 	}
-	public void removePath(HashSet<String> pathSet) {
-		Scanner input = new Scanner(System.in);
-		
-		System.out.println("Your root path is: " + pathSet[0]);
-		System.out.println("These are your current file paths:");
-		
-		for (int i = 1; i < pathSet.size(); i++) {
-			System.out.println(i + ": " + pathSet[i]);
+	
+	//Allows user to remove a path. Senior Claude rearranged it so that it works
+		public void removePath() {
+		    Scanner input = new Scanner(System.in);
+
+		    while (true) {
+		        if (pathList.size() <= 1) {
+		            System.out.println("There are no paths to remove.");
+		            return;
+		        }
+
+		        System.out.println("Your root path is: " + pathList.get(0));
+		        System.out.println("These are your current file paths:");
+		        for (int i = 1; i < pathList.size(); i++) {
+		            System.out.println(i + ": " + pathList.get(i));
+		        }
+
+		        System.out.print("Type the index of the path to delete, or 0 to quit: ");
+		        int pathDel;
+		        
+		        try {
+		            pathDel = Integer.parseInt(input.next());
+		        } catch (NumberFormatException ex) {
+		            System.out.println("Please enter a number.");
+		            continue;
+		        }
+
+		        if (pathDel == 0) {
+		            return;
+		        }
+
+		        if (pathDel < 1 || pathDel >= pathList.size()) {
+		            System.out.println("Index must be between 1 and " + (pathList.size() - 1) + ".");
+		            continue;
+		        }
+
+		        String removed = pathList.remove(pathDel);
+		        System.out.println("Removed: " + removed);
+
+		        try {
+		            Files.write(Path.of("pathSetting.txt"), pathList);
+		        } catch (IOException ex) {
+		            System.out.println("Could not save settings: " + ex.getMessage());
+		        }
+		    }
 		}
-		for (String file : pathSet) {
-			System.out.println(file);
-		}
-		
-		System.out.print("Type the index of the file paths you want to delete, excluding the root path. Or type 0 to quit: ");
-		int pathDel;
-		
-		do {
-			pathDel = Integer.parseInt(input.next());
-			
-			if (pathDel == 0) {
-				break;
-			} else {
-				try {
-					
-				} catch (InvalidPathException ex) {
-					System.out.println("Path is not valid " + ex.getMessage());
-				}
-			}
-		} while (pathDel != 0);
-	}
 	//public void getUserSetting() {}
 	//public void getCurrentSetting(Account account) {}
-	public void createSetting(String filePath) {
-		try {
-			File pathFile = new File("pathSetting.txt");
-			if (pathFile.exists()) {
-				PrintWriter writer = new PrintWriter("pathSetting.txt");
-				writer.print(pathSet);
-			}
+	
+	//Creates pathSetting file
+	public void createSetting() {
+		//Asked senior Claude for alllat
+		try (PrintWriter writer = new PrintWriter("pathSetting.txt")) {
+				writer.println(pathSet);
+				System.out.println("Sir, it's been dealt with");
+				System.out.println(Path.of("pathSetting.txt").toAbsolutePath());
 		} catch (IOException ex) {
 			System.out.println("Cannot create file " + ex.getMessage());
+		}
+	}
+	
+	public void saveSetting(Path path, String filePath) {
+		try {	//Asked Claude how to append a text file
+			Files.writeString(path, filePath + "\n", StandardOpenOption.APPEND);
+		} catch (IOException ex) {
+			System.out.println("Couldn't write to file: " + ex.getMessage());
 		}
 	}
 }
