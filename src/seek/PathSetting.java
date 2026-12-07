@@ -7,7 +7,7 @@
  * addPath method: adds a path to the array and checks if it is valid. If not, it throws an exception.
  * removePath method: removes a path from the array and throws an exception if it does not exist or cannot be removed. Account for all possible exceptions that can be handled through testing.
  * getUserSetting method: Create the asking loop in the flowchart using Scanner to get inputs.
- * getCurrentSetting(Account account) method: if the account pathSetting has a path in the file system, del
+ * getCurrentSetting(Account account) method: if the account pathSetting has a path in the file system, make that the filePath for
  * createSetting() method: create text file with the settings. Figure out how to organize it. ASk GPT if you need help.
  * 
  *HOW TO COMMIT
@@ -40,7 +40,7 @@ public class PathSetting {
 		//Path to the user
 		String userHome = System.getProperty("user.home"); //Asked Claude for how to dynamically determine the user's file path, just this line
 		setFilePath(userHome);
-		pathSet.add(filePath);	//Should be concatenated with the other array elements for a full file path
+		pathSet.add(filePath);	//Just refrence of the root file. All paths are absolute.
 		pathList.addAll(pathSet);
 	}
 	
@@ -127,7 +127,7 @@ public class PathSetting {
 		        int pathDel;
 		        
 		        try {
-		            pathDel = Integer.parseInt(input.next());
+		            pathDel = Integer.parseInt(input.nextLine().trim());
 		        } catch (NumberFormatException ex) {
 		            System.out.println("Please enter a number.");
 		            continue;
