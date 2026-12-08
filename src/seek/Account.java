@@ -1,5 +1,8 @@
 package seek;
 import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.InputMismatchException;
+import java.nio.file.Path;
 import java.io.File;
 import java.io.PrintWriter;
 import java.io.IOException;
@@ -35,13 +38,13 @@ public class Account {
 	private String accountName;
 	private String password;
 	private static int id;
-	// private PathSetting pathSettings;
+	private PathSetting pathSettings;
 	
 	
 	public Account() {
 		this.accountName = "Admin";
 		this.password = "password123";
-		id++;
+		id = -1;
 	}
 	
 	/**
@@ -69,10 +72,60 @@ public class Account {
 	}
 	// Establish pathSettings once it's finished
 	public Account(String accountName, String password, Scanner input) {
-		createAccount(accountName, password);
+		accountLoginInfo(accountName, password, input);
 	}
 	
 	 // Establish pathSettings once it's finished
+	private void setPathSettings(Scanner input) {
+		File file = new File(pathSettings.getAccountPathSettingPath());
+		//if the file doesn't exist
+		if (!file.exists()) {
+			pathSettings.createSetting(pathSettings.getAccountPathSettingPath()); }
+		else {pathSettings.saveExistingSettings();}
+			//handle input here such as if 1, 2, or 3 call certain pathSetting method
+		handlePathSettingInput(input);
+		
+	}
+	
+	private void handlePathSettingInput(Scanner input) {
+		String userInput;
+		boolean inSettings = true;
+		System.out.println("Here, you write the paths you want to allow the program to access based off of the root one!");
+		System.out.println("If you do not put anything, you will have to use the root one by default.");
+		
+		do {
+			System.out.println("\nHere are your current path settings:");
+			pathSettings.display();
+			System.out.print("Enter 1 to delete a path setting, 2 to add a new one, and 3 to quit: ");
+			try {
+				userInput = input.nextLine().trim();
+				
+				switch(userInput) {
+					case "1" -> pathSettings.removePath();
+					case "2" -> pathSettings.addPath();
+					case "3" -> inSettings = false;
+					default -> System.out.println("Invalid input. Please try again.");
+				}
+			}
+			catch (InputMismatchException e) {
+				System.out.println("Invalid input, please try again.");
+				input.nextLine();
+			}
+		} while(inSettings);
+	}
+	
+	public ArrayList<String> getAccountFilePaths() {
+		return pathSettings.getPathList();
+	}
+	
+	public void removePath(File file) {
+		pathSettings.getPathList().remove(file.getAbsolutePath());
+		pathSettings.createSetting();
+	}
+	
+	public String getFilePath() {
+		return pathSettings.getFilePath();
+	}
 	
 	/**
 	 * creates the users account based on given params
@@ -82,7 +135,6 @@ public class Account {
 	private void createAccount(String accountName, String password) {
 		this.accountName = accountName;
 		this.password = password;
-		id++;
 	}
 	
 	// Claude helped augment my code to this when bug-fixing.
@@ -93,11 +145,32 @@ public class Account {
 	 * @param accountName Users account name
 	 * @param password Users password
 	 */
-	private void appendAccount(File file, String accountName, String password) {
-	    try (PrintWriter writer = new PrintWriter(new FileWriter(file, true))) {
-	        writer.println(accountName + "," + password + "," + getId());
+	private void appendAccount(File file, String accountName, String password) throws Exception {
+		if (!file.exists()) {
+			System.out.println("No existing accounts file.\nCreating new one...");
+			file.createNewFile();
+		}
+	    try (
+			Scanner feed = new Scanner(file);
+			PrintWriter writer = new PrintWriter(new FileWriter(file, true));
+		) {
+			while (feed.hasNextLine()) {
+				String currentLine = feed.nextLine();
+				int idx = currentLine.indexOf(',');
+				String user = currentLine.substring(0, idx);
+				String pass = currentLine.substring(idx + 1, currentLine.lastIndexOf(','));
+				if (
+					accountName.equals(user) &&
+					password.equals(pass))
+					throw new Exception("Account credentials already exist.");
+			}
+			System.out.println("Creating new account...");
+			lastId(new File("accountLoginInfo.txt"));
+			id++;
+			writer.println(accountName + "," + password + "," + getId());
+			System.out.println("Successfully created new account!");
 	    } catch (IOException ioE) {
-	        System.out.println(ioE.getMessage());
+	        System.out.println("An error has occurred appending the account info: " + ioE.getMessage());
 	    }
 	}
 	
@@ -116,9 +189,12 @@ public class Account {
 	    }
 	    try (Scanner reader = new Scanner(file)) {
 	        while (reader.hasNextLine()) {
-	            if (reader.nextLine().equals(accountName + "," + password)) {
-	                return true;
-	            }
+				String currentLine = reader.nextLine();
+				String credentials = currentLine.substring(0, currentLine.lastIndexOf(','));
+		        if (credentials.equals(accountName + "," + password)) {
+		            setId(currentLine);
+		            return true;
+		        }
 	        }
 	    } catch (IOException ioE) {
 	        System.out.println(ioE.getMessage());
@@ -129,27 +205,31 @@ public class Account {
 	private void lastId(File file) {
 		
 		try (Scanner reader = new Scanner(file)) {
-			String lastLine = "0";
+			String lastLine = "0"; //if no previous lines, this one is first account added.
 	        while (reader.hasNextLine()) {
 	            
 	            lastLine = reader.nextLine();
 	                
 	            }
 	        
-	        id = Integer.parseInt(lastLine.substring(lastLine.length() - 2));
+	        setId(lastLine);
 	        
 		}
 	     catch (IOException ioE) {
 	        System.out.println(ioE.getMessage());
 	    }
 	}
+
+	private void setId(String input) {
+		id = Integer.parseInt(input.substring(input.lastIndexOf(',') + 1));
+	}
 	
 	/**
 	 * Creates the accountLoginInfo file if it doesn't exist.
 	 * If the login info is not found in the accountLoginInfo file then it asks you to either retry inputing it or create a new account using the unknown info.
-	 * @param accountName The users inputed account name
-	 * @param password The users inputed password
-	 * @param input A scanner built in main, transfered over to avoid I/O errors
+	 * @param accountName The users inputted account name
+	 * @param password The users inputted password
+	 * @param input A scanner built in main, transferred over to avoid I/O errors
 	 */
 	public void accountLoginInfo(String accountName, String password, Scanner input) {
 		try {
@@ -164,6 +244,10 @@ public class Account {
 		        String choice = input.nextLine().trim();
 
 		        if (choice.equals("2")) {
+		        	if (accountName.length() <= 1 || password.length() <= 1) {
+		        		System.out.println("Invalid account credentials. Must be at least greater than one character in length.");
+		        		continue;
+		        	}
 		        	
 		            appendAccount(loginInfo, accountName, password);
 		            
@@ -183,12 +267,12 @@ public class Account {
 		            
 		        }
 		    }
-
-		    this.accountName = accountName;
-		    this.password = password;
-			
+		    createAccount(accountName, password);
+		    pathSettings = new PathSetting(this);
+		    setPathSettings(input);
 		} catch(Exception E) {
-			System.out.println(E.getMessage());
+			System.out.println("An error has occurred: " + E.toString());
+			System.exit(0);
 		}
 	}
 }

@@ -24,12 +24,15 @@ public abstract class CustomFile extends java.io.File {
 		super(file);
 		setHintDescriptions();
 		if (hints.size() < 6) throw new Exception("You need to create at least 6 hints");
+		index = (int) (Math.random() * hints.size());
 	}
 	
 	/** 
 	 * returns the description of the current hint
 	*/
 	public String getCurrentHintDescription() {
+		currentHint = hints.get(index);
+		forwardIndex();
 		return currentHint;
 	};
 	
