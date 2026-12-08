@@ -106,20 +106,25 @@ public class Account {
 					case "3" -> inSettings = false;
 					default -> System.out.println("Invalid input. Please try again.");
 				}
-				System.out.println("Hello??");
-				System.out.println(inSettings);
 			}
 			catch (InputMismatchException e) {
 				System.out.println("Invalid input, please try again.");
 				input.nextLine();
 			}
-			System.out.println("outside block" + inSettings);
 		} while(inSettings);
-		System.out.println("method ended.");
 	}
 	
 	public ArrayList<String> getAccountFilePaths() {
 		return pathSettings.getPathList();
+	}
+	
+	public void removePath(File file) {
+		pathSettings.getPathList().remove(file.getAbsolutePath());
+		pathSettings.createSetting();
+	}
+	
+	public String getFilePath() {
+		return pathSettings.getFilePath();
 	}
 	
 	/**
@@ -186,7 +191,6 @@ public class Account {
 	        while (reader.hasNextLine()) {
 				String currentLine = reader.nextLine();
 				String credentials = currentLine.substring(0, currentLine.lastIndexOf(','));
-				System.out.println(currentLine);
 		        if (credentials.equals(accountName + "," + password)) {
 		            setId(currentLine);
 		            return true;
@@ -240,6 +244,10 @@ public class Account {
 		        String choice = input.nextLine().trim();
 
 		        if (choice.equals("2")) {
+		        	if (accountName.length() <= 1 || password.length() <= 1) {
+		        		System.out.println("Invalid account credentials. Must be at least greater than one character in length.");
+		        		continue;
+		        	}
 		        	
 		            appendAccount(loginInfo, accountName, password);
 		            
@@ -264,9 +272,6 @@ public class Account {
 		    setPathSettings(input);
 		} catch(Exception E) {
 			System.out.println("An error has occurred: " + E.toString());
-			for (StackTraceElement i : E.getStackTrace())
-				System.out.println(i);
-			input.close();
 			System.exit(0);
 		}
 	}

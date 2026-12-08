@@ -8,18 +8,18 @@
 package seek;
 
 public class ImageFile extends CustomFile {
-	public ImageFile(String file) {
+	private static final long serialVersionUID = 1L;
+	public ImageFile(String file) throws Exception {
 		super(file);
 	}
 	
-	public void setDescription() {
-		if (isDirectory()) {
-			addHint("Oooo... you really don't wanna lose this one (꒪ȏ꒪;)",
-					list().length + "Yikes");
-			
-		}
-		else {
-			
-		}
+	public void setHintDescriptions() {
+		addHint("Oooo... you really don't wanna lose this one (꒪ȏ꒪;)",
+				length() + "... yikes",
+				"I hope you're not sentimental, especially after this spring cleaning ʚ(*´꒳`*)ɞ",
+				"You usually want to back these up... HAHAHAHAAHAHAH ( ᗒᗨᗕ )",
+				"I doubt this file will enter your recycle bin! xDDDD",
+				"1,000 words. That's what will disappear if you can't find me (꒪⌓꒪)"
+				);
 	}
 }

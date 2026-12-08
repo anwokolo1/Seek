@@ -25,7 +25,7 @@
 package seek;
 
 import java.util.Scanner;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.ArrayList;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -67,7 +67,7 @@ public class PathSetting {
 	}
 	
 	private void removeDuplicates() {
-		pathList = new ArrayList<String>(new HashSet<String>(pathList));
+		pathList = new ArrayList<String>(new LinkedHashSet<String>(pathList));
 	}
 	//Setterers
 	public void setFilePath(String filePath) {
@@ -207,6 +207,19 @@ public class PathSetting {
 				}
 				System.out.println("Sir, it's been dealt with");
 				System.out.println(Path.of(path).toAbsolutePath());
+		} catch (IOException ex) {
+			System.out.println("Cannot create file " + ex.getMessage());
+		}
+	}
+	
+	public void createSetting() {
+		//Asked senior Claude for alllat
+		try (PrintWriter writer = new PrintWriter(accountPathSettingPath)) {
+				for (String f : pathList) {
+					writer.println(f);
+				}
+				System.out.println("Sir, it's been dealt with");
+				System.out.println(Path.of(accountPathSettingPath).toAbsolutePath());
 		} catch (IOException ex) {
 			System.out.println("Cannot create file " + ex.getMessage());
 		}
