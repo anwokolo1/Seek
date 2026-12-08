@@ -17,7 +17,7 @@ import java.nio.file.FileVisitResult;
 import java.util.ArrayList;
 
 public class GameManager {
-	private final int TOTAL_LIVES = 6;
+	private static final int TOTAL_LIVES = 6;
 	private java.util.Scanner input;
 	private File victim;
 	private CustomFile specializedVictim;
@@ -70,7 +70,7 @@ public class GameManager {
 	/**
 	 * sets a file or directory to be deleted if the player doesn't win
 	 */
-	public void setVictim() {
+	private void setVictim() {
 		//get player path settings
 		//get a list of all files in player path settings
 		/*
