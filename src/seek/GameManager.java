@@ -8,8 +8,12 @@
 package seek;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.FileVisitResult;
 import java.util.ArrayList;
 import java.util.stream.Stream; //learned about this from happycoders.eu
 
@@ -35,6 +39,8 @@ public class GameManager {
 		setVictim();
 		lives = 6;
 		playing = true;
+		System.out.println(getVictim());
+		/*
 		do {
 			try {
 				gameLoop();
@@ -46,8 +52,9 @@ public class GameManager {
 		} while(playing);
 		
 		setPlayerStats();
-		
-		System.out.println(getPlayerStats());
+		*/
+		System.out.println("the game ended.");
+		//System.out.println(getPlayerStats());
 	}
 	
 	public void setVictim() {
@@ -60,18 +67,52 @@ public class GameManager {
 		then don't add it. Another way is to make the *array* of acceptable elements a set ask him to turn it into a set
 		makes my life easier
 		*/
-		/*
-		for (File f : player.pathSettings.getPathSet() {
-			try (Stream<Path> stream = Files.walk(player.pathSettings.toPath())) {
-				try {
-					stream.forEach(System.out::println); //learned with happycoders.eu
-				} catch(Exception e) {
-					System.out.println(e.toString());
+		ArrayList<String> pathsToView = player.getAccountFilePaths();	
+		
+		if (pathsToView.size() <= 1) {
+			setRandomVictim(pathsToView.get(0));
+			return;
+		}
+		
+		int victimDirIdx = (int) (Math.random() * (pathsToView.size() - 2)) + 1;
+		
+		setRandomVictim(pathsToView.get(victimDirIdx));
+		
+		String victimName = victim.getName();
+		String victimAbsPath = victim.getAbsolutePath();
+		switch(victimName.substring(victimName.lastIndexOf('.'))) {
+		case ".txt":
+			break;
+		
+		}
+		
+	}
+	
+	private void setRandomVictim(String pathToView) {
+		try {
+			//learned how to make anonymous class and walkFileTree (specifically SimpleFileVisitor) with ChatGPT, but I wrote everything
+			Files.walkFileTree(Path.of(pathToView), new SimpleFileVisitor<Path>() {
+				@Override
+				public FileVisitResult visitFileFailed(Path file, IOException exc) {
+					System.out.println(file + " doesn't have permission");
+					
+					return FileVisitResult.CONTINUE;
 				}
 				
-			}
+				@Override
+				public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+					if (Math.random() < 0.08) {
+						victim = new File(file.toAbsolutePath().toString());
+						return FileVisitResult.TERMINATE;
+					}
+					victim = new File(file.toAbsolutePath().toString());
+					return FileVisitResult.CONTINUE;
+				}
+				
+			});
+		} catch (Exception e) {
+			System.out.println("An error has occurred while searching for victim: " + e.toString());
 		}
-		*/
 	}
 	
 	private String getVictim() {
@@ -89,10 +130,11 @@ public class GameManager {
 		//Before the file is deleted, record its stats with the setPlayerStats method.
 	}
 	
+	/*
 	private String getPlayerStats() {
 		
 	}
-	
+	*/
 	private void setPlayerStats() {
 		
 	}

@@ -30,6 +30,7 @@ import java.util.HashSet;
 import java.util.ArrayList;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -50,9 +51,15 @@ public class PathSetting {
 		accountPathSettingPath = "path_setting" + account.getId() + ".txt";
 		String userHome = System.getProperty("user.home"); //Asked Claude for how to dynamically determine the user's file path, just this line
 		setFilePath(userHome);
+		pathList.add(userHome);
 	}
 	
 	//Getterers
+
+	public String getAccountPathSettingPath() {
+		return accountPathSettingPath;
+	}
+
 	public String getFilePath() {
 		return filePath;
 	}
@@ -60,6 +67,9 @@ public class PathSetting {
 		return pathList;
 	}
 	
+	private void removeDuplicates() {
+		pathList = new ArrayList<String>(new HashSet<String>(pathList));
+	}
 	//Setterers
 	public void setFilePath(String filePath) {
 		this.filePath = filePath;
@@ -68,15 +78,29 @@ public class PathSetting {
 		this.pathList = pathList;
 	}
 	
-	private void removeDuplicates() {
-		pathList = new ArrayList<String>(new HashSet<String>(pathList));
+	public void display() {
+		for (int i = 0; i < pathList.size(); i++)
+			System.out.println(pathList.get(i));
+		System.out.println();
 	}
 	
-	public void display() {
-		System.out.println("Here are your current path settings: ");
-		for (String p : pathList)
-			System.out.println(p);
-		System.out.println();
+	public void saveExistingSettings() {
+		File account = new File(accountPathSettingPath);
+		if (!account.exists()) {
+			System.out.println("Settings file doesn't exist.");
+			return;
+		}
+		try (Scanner feed = new Scanner(account)) {
+			while (feed.hasNextLine()) {
+				pathList.add(feed.nextLine());
+			}
+			removeDuplicates();
+		}
+		catch(Exception e) {
+			System.out.println("An error occurred reading the file: " + e.getMessage());
+			System.exit(0);
+		}
+		
 	}
 	
 	//Allows user to add a new path
@@ -92,11 +116,12 @@ public class PathSetting {
 		for (int i = 1; i < pathList.size(); i++) {
 			System.out.println(i + ": " + pathList.get(i));
 		}
+		System.out.println();
 		
-		System.out.print("Type the file paths you want to add, excluding the root path. Or type 0 to quit: ");
 		String newPath;
 		
 		do {
+			System.out.print("Type the file paths you want to add, excluding the root path. Or type 0 to quit: ");
 			newPath = input.next();
 			
 			if (newPath.equals("0")) {
@@ -105,7 +130,7 @@ public class PathSetting {
 				try {	//Asked Claude how to check if a file path inputed exists
 					Path path = Paths.get(newPath);
 					
-					if (Files.exists(path) && Files.isWritable(path)) {
+					if (new File(path.toAbsolutePath().toString()).isDirectory() && Files.exists(path) && Files.isWritable(path)) {
 						if (pathList.contains(newPath)) {
 							System.out.println("File path already exists. Please try again.");
 						}
@@ -115,10 +140,12 @@ public class PathSetting {
 							saveSetting(Path.of(accountPathSettingPath).toAbsolutePath(), newPath);
 						}
 					} else {
-						System.out.println("Path does not exist, or is not writeable");
+						throw new InvalidPathException("path does not exist, or is not writeable.", newPath);
 					}
 				} catch (InvalidPathException ex) {
-					System.out.println("Path is not valid " + ex.getMessage());
+					System.out.println("Path is not valid: " + ex.getMessage());
+					System.out.println("Please try again.");
+					input.nextLine();
 				}
 			}
 		} while (newPath != "0");
@@ -136,7 +163,7 @@ public class PathSetting {
 
 		        System.out.println("Your root path is: " + pathList.get(0));
 		        System.out.println("These are your current file paths:");
-		        for (int i = 0; i < pathList.size(); i++) {
+		        for (int i = 1; i < pathList.size(); i++) {
 		            System.out.println(i + ": " + pathList.get(i));
 		        }
 
@@ -154,8 +181,8 @@ public class PathSetting {
 		            return;
 		        }
 
-		        if (pathDel >= pathList.size()) {
-		            System.out.println("Index must be between 0 and " + (pathList.size() - 1) + ".");
+		        if (pathDel == 0 || pathDel >= pathList.size()) {
+		            System.out.println("Index must be between 1 and " + (pathList.size() - 1) + ".");
 		            continue;
 		        }
 

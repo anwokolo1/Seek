@@ -1,5 +1,7 @@
 package seek;
 import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.InputMismatchException;
 import java.nio.file.Path;
 import java.io.File;
 import java.io.PrintWriter;
@@ -36,7 +38,7 @@ public class Account {
 	private String accountName;
 	private String password;
 	private static int id;
-	private PathSetting pathSettings = new PathSetting();
+	private PathSetting pathSettings;
 	
 	
 	public Account() {
@@ -70,38 +72,54 @@ public class Account {
 	}
 	// Establish pathSettings once it's finished
 	public Account(String accountName, String password, Scanner input) {
-		createAccount(accountName, password);
-		setPathSettings();
+		accountLoginInfo(accountName, password, input);
 	}
 	
 	 // Establish pathSettings once it's finished
-	private void setPathSettings() {
-		File file = new File("pathSettings.txt");
+	private void setPathSettings(Scanner input) {
+		File file = new File(pathSettings.getAccountPathSettingPath());
 		//if the file doesn't exist
 		if (!file.exists()) {
-			pathSettings.createSetting("pathSettings.txt");
+			pathSettings.createSetting(pathSettings.getAccountPathSettingPath()); }
+		else {pathSettings.saveExistingSettings();}
 			//handle input here such as if 1, 2, or 3 call certain pathSetting method
-			
-		}
-		//create else if for if the file exists but user path setting does not.
-		//same here. would have to handle input if 1, 2, or 3 call certain pathSetting method
-		else {
-			// make it so the user path settings is taken appropriately
-			//if a file does exist and this user's path setting's also exists
-		}
+		handlePathSettingInput(input);
 		
 	}
 	
 	private void handlePathSettingInput(Scanner input) {
-		pathSettings.display();
-		System.out.print("Type 1 to modify the current path settings and type 2 to quit: ");
-		int userInput = input.nextInt();
-		if (userInput == 1) {
-			
-		}
+		String userInput;
+		boolean inSettings = true;
+		System.out.println("Here, you write the paths you want to allow the program to access based off of the root one!");
+		System.out.println("If you do not put anything, you will have to use the root one by default.");
+		
+		do {
+			System.out.println("\nHere are your current path settings:");
+			pathSettings.display();
+			System.out.print("Enter 1 to delete a path setting, 2 to add a new one, and 3 to quit: ");
+			try {
+				userInput = input.nextLine().trim();
+				
+				switch(userInput) {
+					case "1" -> pathSettings.removePath();
+					case "2" -> pathSettings.addPath();
+					case "3" -> inSettings = false;
+					default -> System.out.println("Invalid input. Please try again.");
+				}
+				System.out.println("Hello??");
+				System.out.println(inSettings);
+			}
+			catch (InputMismatchException e) {
+				System.out.println("Invalid input, please try again.");
+				input.nextLine();
+			}
+			System.out.println("outside block" + inSettings);
+		} while(inSettings);
+		System.out.println("method ended.");
 	}
 	
 	public ArrayList<String> getAccountFilePaths() {
+		return pathSettings.getPathList();
 	}
 	
 	/**
@@ -123,6 +141,10 @@ public class Account {
 	 * @param password Users password
 	 */
 	private void appendAccount(File file, String accountName, String password) throws Exception {
+		if (!file.exists()) {
+			System.out.println("No existing accounts file.\nCreating new one...");
+			file.createNewFile();
+		}
 	    try (
 			Scanner feed = new Scanner(file);
 			PrintWriter writer = new PrintWriter(new FileWriter(file, true));
@@ -137,10 +159,13 @@ public class Account {
 					password.equals(pass))
 					throw new Exception("Account credentials already exist.");
 			}
+			System.out.println("Creating new account...");
+			lastId(new File("accountLoginInfo.txt"));
 			id++;
 			writer.println(accountName + "," + password + "," + getId());
+			System.out.println("Successfully created new account!");
 	    } catch (IOException ioE) {
-	        System.out.println(ioE.getMessage());
+	        System.out.println("An error has occurred appending the account info: " + ioE.getMessage());
 	    }
 	}
 	
@@ -159,11 +184,13 @@ public class Account {
 	    }
 	    try (Scanner reader = new Scanner(file)) {
 	        while (reader.hasNextLine()) {
-			String currentLine = reader.nextLine();
-	            if (currentLine.equals(accountName + "," + password)) {
-			setId(currentLine);
-	                return true;
-	            }
+				String currentLine = reader.nextLine();
+				String credentials = currentLine.substring(0, currentLine.lastIndexOf(','));
+				System.out.println(currentLine);
+		        if (credentials.equals(accountName + "," + password)) {
+		            setId(currentLine);
+		            return true;
+		        }
 	        }
 	    } catch (IOException ioE) {
 	        System.out.println(ioE.getMessage());
@@ -232,12 +259,15 @@ public class Account {
 		            
 		        }
 		    }
-
-		    this.accountName = accountName;
-		    this.password = password;
-			
+		    createAccount(accountName, password);
+		    pathSettings = new PathSetting(this);
+		    setPathSettings(input);
 		} catch(Exception E) {
-			System.out.println(E.getMessage());
+			System.out.println("An error has occurred: " + E.toString());
+			for (StackTraceElement i : E.getStackTrace())
+				System.out.println(i);
+			input.close();
+			System.exit(0);
 		}
 	}
 }
