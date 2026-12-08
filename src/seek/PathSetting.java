@@ -1,10 +1,9 @@
 /*
- * Author: Daniel Smith
- * Date: 11/30/2026
- * Program: PathSetting
- * Purpose: a place for the user to set path settings for the game.
+ * Daniel Smith
+ * 11/30/26
+ * Path Setting
+ * Gets and save sthe users settings on which files they allow to be messed with
  */
-
 /*
  *ATTRIBUTE
  * pathSet: an array of all the paths that the program is allowed to go through
